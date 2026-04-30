@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Typing Game 💖</title>
+
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #ffd6e0, #cde7ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 650px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+
+  h1, h2 {
+    margin-bottom: 10px;
+  }
+
+  button {
+    margin: 10px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 12px;
+    background: #7aa7ff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #5f8cff;
+  }
+
+  #text {
+    margin: 20px 0;
+    font-size: 18px;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  #input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    font-size: 16px;
+  }
+
+  #input:focus {
+    border-color: #7aa7ff;
+    outline: none;
+  }
+
+  .correct { color: #4caf50; }
+  .incorrect { color: #ff4d6d; }
+
+  .stats {
+    margin-top: 15px;
+    font-size: 18px;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div class="card" id="home">
+  <h1>Typing Game 💖</h1>
+  <p>Choose your level</p>
+  <button onclick="startLevel('easy')">Easy</button>
+  <button onclick="startLevel('medium')">Medium</button>
+  <button onclick="startLevel('hard')">Hard</button>
+</div>
+
+<!-- GAME -->
+<div class="card" id="game" style="display:none;">
+  <h2 id="levelTitle"></h2>
+  <div id="text"></div>
+  <input id="input" placeholder="Start typing..." />
+
+  <div class="stats">
+    ⏱ Time: <span id="time">60</span>
+  </div>
+</div>
+
+<script>
+const levels = {
+  easy: [
+    "cats are cute",
+    "i like typing",
+    "i love animals",
+    "dogs are friendly",
+    "the sun is bright",
+    "i love my school",
+    "this game is fun",
+    "have a nice day",
+    "typing is cool",
+    "keep going",
+    "practice daily",
+    "stay focused",
+    "be kind always",
+    "drink some water",
+    "smile every day",
+    "i love myself",
+    "i enjoy learning"
+  ],
+
+  medium: [
+    "practice makes perfect",
+    "typing games improve speed",
+    "consistency is important",
+    "coding requires patience and focus",
+    "learning new skills takes time",
+    "stay calm and keep typing",
+    "small progress is still progress",
+    "focus on accuracy first",
+    "speed will come naturally",
+    "never give up on learning",
+    "hard work beats talent",
+    "stay positive and motivated",
+    "challenge yourself daily",
+    "improve step by step",
+    "keep your hands steady",
+    "i enjoy learning new things",
+    "i love all my teachers",
+    "your progress will make something"
+  ],
+
+  hard: [
+    "the quick brown fox jumps over the lazy dog",
+    "javascript can be tricky but powerful",
+    "accuracy matters more than speed sometimes",
+    "practice consistently to improve your typing skills",
+    "building projects is the best way to learn coding",
+    "focus deeply and eliminate distractions while working",
+    "discipline is the bridge between goals and success",
+    "typing quickly requires both speed and precision",
+    "challenge yourself with harder texts every day",
+    "success comes from effort and persistence",
+    "stay committed even when things feel difficult",
+    "improving typing speed takes dedication and time",
+    "learning never stops in the world of programming",
+    "push your limits and keep growing every day",
+    "great results come from consistent effort",
+    "i love learning new things everyday makes me happy",
+    "i am typing this so i can be smarter and faster than before and i will keep practicing until i am the best at typing in the world",
+    "i am so sleepy i wanna go to bed but i still have so many homeworks to finsish help me",
+    "i wanna go home and sleep so bad",
+    "i always jump and laugh around because i am really friendly person"
+  ]
+};
+
+let currentLevel = [];
+let currentText = "";
+let timer = 60;
+let interval;
+
+const home = document.getElementById("home");
+const game = document.getElementById("game");
+const textEl = document.getElementById("text");
+const inputEl = document.getElementById("input");
+const timeEl = document.getElementById("time");
+const levelTitle = document.getElementById("levelTitle");
+
+function startLevel(level) {
+  home.style.display = "none";
+  game.style.display = "block";
+
+  currentLevel = levels[level];
+  levelTitle.textContent = level.toUpperCase();
+
+  timer = 60;
+  timeEl.textContent = timer;
+  inputEl.value = "";
+  inputEl.disabled = false;
+
+  loadText();
+
+  clearInterval(interval);
+  interval = setInterval(() => {
+    timer--;
+    timeEl.textContent = timer;
+
+    if (timer <= 0) {
+      clearInterval(interval);
+      endGame();
+    }
+  }, 1000);
+}
+
+function getRandomSentence() {
+  return currentLevel[Math.floor(Math.random() * currentLevel.length)];
+}
+
+function loadText() {
+  currentText = getRandomSentence();
+  textEl.innerHTML = currentText
+    .split("")
+    .map(c => `<span>${c}</span>`)
+    .join("");
+}
+
+inputEl.addEventListener("input", () => {
+  const input = inputEl.value;
+  const spans = textEl.querySelectorAll("span");
+
+  spans.forEach((span, i) => {
+    const char = input[i];
+    if (char == null) {
+      span.classList.remove("correct", "incorrect");
+    } else if (char === span.innerText) {
+      span.classList.add("correct");
+      span.classList.remove("incorrect");
+    } else {
+      span.classList.add("incorrect");
+      span.classList.remove("correct");
+    }
+  });
+
+  if (input === currentText) {
+    inputEl.value = "";
+    loadText();
+  }
+});
+
+function endGame() {
+  inputEl.disabled = true;
+  alert("⏰ Time's up!");
+  game.style.display = "none";
+  home.style.display = "block";
+}
+</script>
+
+</body>
+</html>
